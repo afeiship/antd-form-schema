@@ -1,5 +1,11 @@
-import { get, toNamePath, uniqPaths } from '../core/utils';
-import type { CompareCondition, Condition, ConditionFn, FieldSchema, NamePath } from './types';
+import { get, uniqPaths } from './utils';
+import type {
+  CompareCondition,
+  Condition,
+  ConditionFn,
+  FieldSchema,
+  NamePath
+} from './types';
 
 type ConditionContext = { form: any; values?: Record<string, any> };
 
@@ -10,7 +16,11 @@ function isEmpty(value: any): boolean {
   return false;
 }
 
-function compare(actual: any, expected: any, op: 'gt' | 'gte' | 'lt' | 'lte'): boolean {
+function compare(
+  actual: any,
+  expected: any,
+  op: 'gt' | 'gte' | 'lt' | 'lte'
+): boolean {
   const leftNumber = Number(actual);
   const rightNumber = Number(expected);
   const numeric = !Number.isNaN(leftNumber) && !Number.isNaN(rightNumber);
@@ -31,17 +41,19 @@ function compare(actual: any, expected: any, op: 'gt' | 'gte' | 'lt' | 'lte'): b
 /** Pure condition evaluator; declarative operators plus recursive and/or/not. */
 export function evaluateCondition(
   condition: Condition | ConditionFn,
-  ctx: ConditionContext,
+  ctx: ConditionContext
 ): boolean {
   if (typeof condition === 'function') {
     return condition({
       form: ctx.form,
-      values: ctx.values ?? ctx.form?.getFieldsValue?.(true) ?? {},
+      values: ctx.values ?? ctx.form?.getFieldsValue?.(true) ?? {}
     });
   }
 
   if ('and' in condition) {
-    return (condition.and ?? []).every((child) => evaluateCondition(child, ctx));
+    return (condition.and ?? []).every((child) =>
+      evaluateCondition(child, ctx)
+    );
   }
   if ('or' in condition) {
     return (condition.or ?? []).some((child) => evaluateCondition(child, ctx));
@@ -82,7 +94,7 @@ export function getConditionPaths(condition: Condition): NamePath[] {
   const paths: NamePath[] = [];
   const visit = (node: Condition) => {
     if ('field' in node) {
-      paths.push(typeof node.field === 'string' ? toNamePath(node.field) : node.field);
+      paths.push(node.field);
       return;
     }
     if (node.and) node.and.forEach(visit);
