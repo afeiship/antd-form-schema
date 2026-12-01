@@ -1,4 +1,12 @@
-import { Input, InputNumber, DatePicker, Radio, Checkbox, Switch, Select } from 'antd';
+import {
+  Input,
+  InputNumber,
+  DatePicker,
+  Radio,
+  Checkbox,
+  Switch,
+  Select
+} from 'antd';
 import dayjs from 'dayjs';
 import { createElement } from 'react';
 import type { FC, ReactNode } from 'react';
@@ -11,7 +19,7 @@ import type {
   NormalizedOption,
   Widget,
   WidgetDef,
-  WidgetInput,
+  WidgetInput
 } from '../core/types';
 
 type Converter = Required<WidgetDef>['metaConverter'];
@@ -29,7 +37,11 @@ function mapOrNull<T, R>(value: T | T[], fn: (v: T) => R): R | R[] | T | T[] {
 const dateConverter: Converter = ({ field }: ConverterContext) => {
   const widgetProps: Record<string, any> = {};
   const props: Record<string, any> = {};
-  if (field.valueType === 'string' || field.valueType === 'timestamp' || field.valueType === 'number') {
+  if (
+    field.valueType === 'string' ||
+    field.valueType === 'timestamp' ||
+    field.valueType === 'number'
+  ) {
     const isString = field.valueType === 'string';
     const format = field.valueFormat ?? 'YYYY-MM-DD';
     // Outbound: rc-field-form calls getValueFromEvent(args) BEFORE dispatching to the
@@ -37,13 +49,19 @@ const dateConverter: Converter = ({ field }: ConverterContext) => {
     props.getValueFromEvent = (value: any) => {
       if (value == null) return value;
       if (isString) {
-        return Array.isArray(value) ? value.map((v) => (v == null ? v : dayjs(v).format(format))) : dayjs(value).format(format);
+        return Array.isArray(value)
+          ? value.map((v) => (v == null ? v : dayjs(v).format(format)))
+          : dayjs(value).format(format);
       }
-      return Array.isArray(value) ? value.map((v) => (v == null ? v : dayjs(v).valueOf())) : dayjs(value).valueOf();
+      return Array.isArray(value)
+        ? value.map((v) => (v == null ? v : dayjs(v).valueOf()))
+        : dayjs(value).valueOf();
     };
     // Inbound (Form.Item): stored string/ms -> dayjs so the picker can render it.
     props.getValueProps = (value: any) => ({
-      value: mapOrNull(value, (v) => (isString ? dayjs(v, format) : dayjs(Number(v)))),
+      value: mapOrNull(value, (v) =>
+        isString ? dayjs(v, format) : dayjs(Number(v))
+      )
     });
   }
   return { widgetProps, itemProps: props };
@@ -52,19 +70,23 @@ const dateConverter: Converter = ({ field }: ConverterContext) => {
 /** Build option children with a stable key for each normalized option. */
 function optionsChildren(
   field: FieldSchema,
-  render: (option: NormalizedOption, key: any) => ReactNode,
+  render: (option: NormalizedOption, key: any) => ReactNode
 ): ReactNode[] {
   return normalizeOptions(field.options).map((option, index) =>
-    render(option, option.key ?? option.value ?? index),
+    render(option, option.key ?? option.value ?? index)
   );
 }
 
 const radioGroupConverter: Converter = ({ field }: ConverterContext) => ({
   widgetProps: {
     children: optionsChildren(field, (option, key) =>
-      createElement(Radio, { key, value: option.value, disabled: option.disabled }, option.label),
-    ),
-  },
+      createElement(
+        Radio,
+        { key, value: option.value, disabled: option.disabled },
+        option.label
+      )
+    )
+  }
 });
 
 const checkboxGroupConverter: Converter = ({ field }: ConverterContext) => ({
@@ -73,10 +95,10 @@ const checkboxGroupConverter: Converter = ({ field }: ConverterContext) => ({
       createElement(
         Checkbox,
         { key, value: option.value, disabled: option.disabled },
-        option.label,
-      ),
-    ),
-  },
+        option.label
+      )
+    )
+  }
 });
 
 const selectConverter: Converter = ({ field }: ConverterContext) => ({
@@ -86,18 +108,18 @@ const selectConverter: Converter = ({ field }: ConverterContext) => ({
         key,
         value: option.value,
         disabled: option.disabled,
-        children: option.label,
-      }),
-    ),
-  },
+        children: option.label
+      })
+    )
+  }
 });
 
 /** Read-only text widget: consumes initialValue (set by Form.Item in view mode) and resolves option labels. */
-export const ViewSpan: FC<{ initialValue?: any; options?: NormalizedOption[]; value?: any }> = ({
-  initialValue,
-  options,
-  value,
-}) => {
+export const ViewSpan: FC<{
+  initialValue?: any;
+  options?: NormalizedOption[];
+  value?: any;
+}> = ({ initialValue, options, value }) => {
   const current = initialValue ?? value;
   if (current == null) return null;
 
@@ -117,11 +139,11 @@ export const ViewSpan: FC<{ initialValue?: any; options?: NormalizedOption[]; va
 };
 
 export const WIDGETS: Record<string, WidgetDef> = {
-  input: { component: Input },
-  text: { component: Input },
-  password: { component: Input.Password },
-  textarea: { component: Input.TextArea },
-  number: { component: InputNumber },
+  'input': { component: Input },
+  'text': { component: Input },
+  'password': { component: Input.Password },
+  'textarea': { component: Input.TextArea },
+  'number': { component: InputNumber },
   'date-picker': { component: DatePicker, metaConverter: dateConverter },
   'date-time': {
     component: DatePicker,
@@ -129,17 +151,20 @@ export const WIDGETS: Record<string, WidgetDef> = {
       const converted = dateConverter(ctx);
       return {
         widgetProps: { showTime: true, ...converted.widgetProps },
-        itemProps: converted.itemProps,
+        itemProps: converted.itemProps
       };
-    },
+    }
   },
-  radio: { component: Radio, metaConverter: checkedConverter },
+  'radio': { component: Radio, metaConverter: checkedConverter },
   'radio-group': { component: Radio.Group, metaConverter: radioGroupConverter },
-  checkbox: { component: Checkbox, metaConverter: checkedConverter },
-  switch: { component: Switch, metaConverter: checkedConverter },
-  'checkbox-group': { component: Checkbox.Group, metaConverter: checkboxGroupConverter },
-  select: { component: Select, metaConverter: selectConverter },
-  span: { component: ViewSpan },
+  'checkbox': { component: Checkbox, metaConverter: checkedConverter },
+  'switch': { component: Switch, metaConverter: checkedConverter },
+  'checkbox-group': {
+    component: Checkbox.Group,
+    metaConverter: checkboxGroupConverter
+  },
+  'select': { component: Select, metaConverter: selectConverter },
+  'span': { component: ViewSpan }
 };
 
 /** Normalize a registry entry: bare component → { component }, definition object passes through. */
@@ -151,14 +176,16 @@ export function normalizeWidgetDef(entry: WidgetInput): WidgetDef {
 /** Merge global and local registries per id; local wins. Entries are normalized to WidgetDef. */
 export function mergeWidgets(
   global?: Record<string, WidgetInput>,
-  local?: Record<string, WidgetInput>,
+  local?: Record<string, WidgetInput>
 ): Record<string, WidgetDef> {
   const merged: Record<string, WidgetDef> = {};
   if (global) {
-    for (const [id, entry] of Object.entries(global)) merged[id] = normalizeWidgetDef(entry);
+    for (const [id, entry] of Object.entries(global))
+      merged[id] = normalizeWidgetDef(entry);
   }
   if (local) {
-    for (const [id, entry] of Object.entries(local)) merged[id] = normalizeWidgetDef(entry);
+    for (const [id, entry] of Object.entries(local))
+      merged[id] = normalizeWidgetDef(entry);
   }
   return merged;
 }
@@ -166,10 +193,11 @@ export function mergeWidgets(
 /** Resolve a widget id (or component) with local overrides taking precedence. */
 export function resolveWidget(
   widget: Widget | undefined,
-  local?: Record<string, WidgetDef>,
+  local?: Record<string, WidgetDef>
 ): WidgetDef {
   if (widget === undefined) return WIDGETS.input;
-  if (typeof widget !== 'string') return { component: widget as WidgetDef['component'] };
+  if (typeof widget !== 'string')
+    return { component: widget as WidgetDef['component'] };
   return local?.[widget] ?? WIDGETS[widget] ?? WIDGETS.input;
 }
 
@@ -180,7 +208,7 @@ export function resolveWidget(
  */
 export function isBuiltinWidgetId(
   id: string | undefined,
-  local?: Record<string, WidgetDef>,
+  local?: Record<string, WidgetDef>
 ): boolean {
   if (id === undefined) return true;
   if (local && Object.prototype.hasOwnProperty.call(local, id)) return false;
@@ -191,7 +219,7 @@ export function isBuiltinWidgetId(
 export function applyConverter(
   field: NormalizedField,
   def: WidgetDef,
-  meta: FormSchema,
+  meta: FormSchema
 ): NormalizedField {
   const patch = def.metaConverter?.({ field, meta }) ?? {};
   const result = { ...field, ...patch } as NormalizedField;

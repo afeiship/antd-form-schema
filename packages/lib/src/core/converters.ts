@@ -19,7 +19,7 @@ export interface ResolvedConverter {
 export function normalizeConverterIds(ref?: string | string[]): string[] {
   if (ref == null) return [];
   const ids = Array.isArray(ref) ? ref : [ref];
-  return ids.filter((id) => typeof id === 'string' && id.length > 0);
+  return ids.filter((id) => id.length > 0);
 }
 
 /** Look up a single converter by id. Unknown ids are reported by validateMeta, not here. */
@@ -85,7 +85,7 @@ function extractControlValue(args: any[]): any {
 
 /**
  * Wrap Form.Item value hooks with the converter chain.
- * Explicit `field.itemProps` is merged afterwards by the caller, so it always wins.
+ * Explicit `field.itemProps` is merged afterward by the caller, so it always wins.
  */
 export function applyFieldConverter(
   itemProps: FormItemProps,
