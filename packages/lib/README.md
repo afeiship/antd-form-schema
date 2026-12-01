@@ -47,25 +47,6 @@ function UserForm() {
 ```
 `itemProps` contains only data-binding keys (`name`, `rules`, `valuePropName`, `dependencies`, `shouldUpdate`); it deliberately has no `label`/`className`/`style`. Pass `label` to `Form.Item` yourself for accessible labels — layout remains in your JSX.
 
-## convenience renderer (`FormFields`)
-For simple cases, `FormFields` is a thin vertical wrapper around `Form.Item` and `f.control`:
-
-```tsx
-import { Form } from 'antd';
-import { FormFields, useFormSchema } from '@jswork/antd-form-schema';
-
-function SimpleForm() {
-  const [form] = Form.useForm();
-  const { visibleFields } = useFormSchema(meta, form);
-  return (
-    <Form form={form}>
-      <FormFields fields={visibleFields} className="space-y-4" />
-    </Form>
-  );
-}
-```
-`FormFields` has **no** `columns`/`gutter` or any other layout props — use custom JSX when you need layout.
-
 ## quick start (`SchemaForm` / `SchemaFields`)
 
 For common forms, skip the JSX boilerplate. `SchemaForm` creates the Form for you — pass a meta and you are done:
@@ -109,8 +90,6 @@ const [form] = Form.useForm();
 - `normalizeValues` (on `meta` or as a `SchemaForm` prop) transforms the whole values object right before `onFinish` — for cross-field cleanup the schema cannot express.
 - `label`, required mark and validation errors are rendered by antd `Form.Item` itself (so clicking a label focuses its control; error messages use antd styles).
 - For extreme customization, drop down to `useFormSchema` and write your own JSX.
-
-> **Breaking change:** the default export is now an alias of `FormFields` (previously an empty scaffold `div` component). Named exports are the primary API.
 
 ## key presets (label + widget)
 
@@ -191,8 +170,7 @@ Conditions can be declarative or a function with auto watch paths:
 ```
 
 ## exports
-Named: `useFormSchema`, `FormFields`, `SchemaFields`, `SchemaForm`, `validateMeta`, `normalizeMeta`, `evaluateCondition`, `collectWatchPaths`, type `FormSlots` and all types from `types.ts` (including `Presets`, `PresetsInput`, `PresetField`).
-Default: `AntdFormSchema` = `FormFields` (with `version`), kept for scaffold compatibility.
+Named: `useFormSchema`, `SchemaFields`, `SchemaForm`, `validateMeta`, `normalizeMeta`, `evaluateCondition`, `collectWatchPaths`, type `FormSlots` and all types from `types.ts` (including `Presets`, `PresetsInput`, `PresetField`). There is no default export.
 
 ## license
 Code released under the MIT license.
