@@ -1,0 +1,89 @@
+# API
+
+## 组件
+
+```ts
+const SchemaForm: FC<SchemaFormProps>;
+const SchemaFields: FC<SchemaFieldsProps>;
+```
+
+`SchemaFormProps` = `FormProps`（去掉 `form` / `initialValues` / `className`）+ `SchemaFieldsProps` + `onFormReady` / `normalizeValues` / `loading` / `error` / `children`。
+
+`SchemaFieldsProps`：
+
+```ts
+interface SchemaFieldsProps {
+  meta: FormSchema | Promise<FormSchema>;
+  widgets?: Record<string, WidgetInput>;
+  classNames?: FormClassNames;
+  slots?: FormSlots;
+  presets?: Presets;
+  locale?: string;
+  converters?: Record<string, FieldConverter>;
+  loading?: ReactNode;
+  error?: ReactNode;
+}
+```
+
+## Hook
+
+```ts
+function useFormSchema(
+  meta: FormSchema,
+  form: FormInstance,
+  options?: UseFormSchemaOptions,
+): UseFormSchemaResult;
+```
+
+## 纯函数
+
+```ts
+function normalizeMeta(meta: FormSchema): NormalizedMeta;
+function validateMeta(
+  meta: FormSchema,
+  widgets?: Record<string, WidgetDef>,
+  converters?: Record<string, FieldConverter>,
+): Issue[];
+function evaluateCondition(
+  condition: Condition | ConditionFn,
+  ctx: { form: FormInstance; values?: Record<string, any> },
+): boolean;
+function collectWatchPaths(fields: FieldSchema[]): NamePath[];
+```
+
+## 全局默认
+
+```ts
+function configureSchemaForm(defaults: SchemaFormDefaults): void;
+function getSchemaFormDefaults(): SchemaFormDefaults;
+function resetSchemaFormDefaults(): void;
+```
+
+## 类型
+
+全部从包根导出（`export type * from './core/types'`）：
+
+| 类型 | 用途 |
+| --- | --- |
+| `FormSchema` | 表单契约：`fields`、`initialValues`、`viewMode`、`view`、`disabled`、`normalizeValues`、`converters` |
+| `FieldSchema` | 字段契约：`key`、`name`、`widget`、`label`、`options`、`rules`、`condition`、`converter`… |
+| `BoundField` | hook 产出的可绑定字段 |
+| `UseFormSchemaOptions` / `UseFormSchemaResult` | hook 的入参与返回 |
+| `Condition` / `CompareCondition` / `LogicCondition` / `ConditionFn` / `CompareOp` | 条件 |
+| `Widget` / `WidgetDef` / `WidgetInput` / `WidgetComponentProps` | 控件注册 |
+| `FieldConverter` / `ConverterContext` | 值转换器 |
+| `Presets` / `PresetsInput` / `PresetField` / `PresetFieldObject` | key presets |
+| `SchemaFormDefaults` | 全局默认 |
+| `FormClassNames` / `FormSlots` | 呈现层改造点 |
+| `ViewConfig` | 查看态配置 |
+| `Issue` | 校验结果条目 |
+| `OptionInput` / `NormalizedOption` / `NamePath` | 选项与路径 |
+
+从 antd 重导出、便于一处引入：`NamePath`、`FormInstance`、`FormItemProps`、`Rule`。
+
+## 包结构
+
+| 路径 | 内容 |
+| --- | --- |
+| `@jswork/antd-form-schema` | 全部导出 |
+| `@jswork/antd-form-schema/style.css` | 兼容位（当前为空，保留供老代码 import） |

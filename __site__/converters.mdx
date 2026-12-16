@@ -1,0 +1,70 @@
+# 值转换器
+
+库里有两套「存的值 ⇄ 控件里的值」的转换：日期字段的 `valueType`，和通用的字段级 converter 链。
+
+## 日期：valueType / valueFormat
+
+日期控件默认在 store 里存 dayjs 对象。想要普通值，声明 `valueType`：
+
+```ts
+{ key: 'birthday', widget: 'date-picker', valueType: 'string' } // 存 'YYYY-MM-DD'
+{ key: 'createdAt', widget: 'date-time', valueType: 'timestamp' } // 存毫秒数
+{ key: 'price', widget: 'date-picker', valueType: 'number' } // 同上，存毫秒数
+```
+
+- `valueType: 'string'` 时 `valueFormat` 生效（默认 `YYYY-MM-DD`），其余类型忽略 `valueFormat`
+- 写入方向挂在 `getValueFromEvent`（rc-field-form 在写 store **之前**调用它，这是唯一真正生效的钩子）；读出方向挂在 `getValueProps`
+- `range` 模式（数组值）同样支持
+
+## 字段级 converter
+
+存储单位与控件单位不一致时，用 `FieldConverter`：
+
+```ts
+import type { FieldConverter, FormSchema } from '@jswork/antd-form-schema';
+
+/** 存分，控件显示元 */
+const money: FieldConverter = {
+  read: (v) => (v == null ? v : Number(v) / 100),
+  write: (v) => (v == null ? v : Math.round(Number(v) * 100)),
+};
+
+const fixed2: FieldConverter = {
+  read: (v) => (v == null ? v : Number(v).toFixed(2)),
+  write: (v) => (v == null || v === '' ? v : Number(v)),
+};
+
+const meta: FormSchema = {
+  initialValues: { price: 1999 },
+  fields: [{ key: 'price', widget: 'number', converter: ['money', 'fixed2'] }],
+};
+
+<SchemaForm meta={meta} converters={{ money, fixed2 }} />;
+```
+
+- `read`：store → 控件（渲染前）
+- `write`：控件 → store（用户输入后）
+- `converter` 可以是单个 id 或 id 数组，数组按顺序应用，可组合
+- 两个方向都可省略；省略即直通
+- 字段自己写了 `itemProps.getValueFromEvent` / `getValueProps` 时，字段级覆盖转换器
+- 查看态下 `write` 被跳过（没有输入可写）
+
+## 表单级默认
+
+`meta.converters` 按字段 key 给默认值，字段自己的 `converter` 优先：
+
+```ts
+{
+  converters: { price: ['money', 'fixed2'], discount: 'ratio' },
+  fields: [
+    { key: 'price' },              // 用表单级 ['money','fixed2']
+    { key: 'discount', converter: 'ratio' },
+  ];
+}
+```
+
+`converter` 与 `converters` 都只声明 id，实现由 `SchemaForm converters` prop 或全局默认提供——所以 converter 表可以集中一处维护。
+
+## 未注册的 id
+
+`validateMeta` 会报 `unknown converter`，不会静默失败；开发环境自动打印。

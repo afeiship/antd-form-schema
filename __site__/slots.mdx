@@ -1,0 +1,45 @@
+# 插槽 Slots
+
+`SchemaForm` / `SchemaFields` 把每个字段拆成三块可替换的部分。`slots` 是**组件 prop**，永远不是 schema 键——可替换点属于呈现层。
+
+| slot | 替换什么 | 拿到什么 |
+| --- | --- | --- |
+| `label` | `Form.Item` 的 label **内容**（antd 仍负责 `<label htmlFor>` 与必填星号） | `{ field }` |
+| `control` | `Form.Item` 的 children（值绑定控件） | `{ field, control }` |
+| `field` | 整个 `Form.Item` 外层 | `{ field, children, className }` |
+
+## 三种写法
+
+```tsx
+const slots: FormSlots = {
+  // 1. 组件
+  label: ({ field }) => <abbr title={String(field.label)}>{String(field.label)}</abbr>,
+
+  // 2. ReactNode
+  // label: <span>自定义</span>,
+
+  // 3. { component, props }
+  // label: { component: MyLabel, props: { tone: 'muted' } },
+
+  control: ({ control, field }) => (
+    <div className="flex items-center gap-2">
+      <div className="flex-1">{control}</div>
+      {field.key === 'age' && <span>岁</span>}
+    </div>
+  ),
+};
+
+<SchemaForm meta={meta} slots={slots} />;
+```
+
+`control` 与 `field` 请用**组件形态**：静态 ReactNode 无法承载活的输入控件。
+
+## 只替换需要的部分
+
+未提供的 slot 走默认渲染（基于 `Form.Item`）。被替换的部分归你的标记所有，对应的 `classNames` 键（`label` / `control` / `field`）不再生效。
+
+## 常见组合
+
+- 用 `label` 把标题改成带 tooltip 的 `<abbr>`
+- 用 `control` 在输入框旁加单位、按钮、字符计数
+- 用 `field` 把某个字段包进卡片、折叠面板或自定义栅格单元
