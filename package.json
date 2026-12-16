@@ -1,6 +1,6 @@
 {
   "name": "@jswork/antd-form-schema",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "A tiny headless schema renderer for Ant Design form fields and rules.",
   "type": "module",
   "npmClient": "pnpm",
