@@ -1,0 +1,64 @@
+# Key Presets
+
+每个 key 的标准形态（label + widget）只定义一次，schema 里就只剩裸 key。字段上显式写了的东西永远优先。
+
+```yaml
+# presets.yaml
+fields:
+  title: input
+  status: select
+  bio:
+    widget: textarea
+    placeholder: 请输入个人简介
+labels:
+  zh-CN:
+    title: 标题
+    status: 状态
+    bio: 个人简介
+  en-US:
+    title: Title
+    status: Status
+    bio: Bio
+```
+
+```tsx
+import presets from './presets.yaml'; // 例如 Vite + @rollup/plugin-yaml
+
+<SchemaForm meta={meta} presets={presets} />;
+```
+
+schema 里只留语义：
+
+```ts
+{
+  fields: [
+    { key: 'title' },
+    { key: 'status', options: [['active', '活跃'], ['disabled', '禁用']] },
+    { key: 'bio' },
+  ];
+}
+```
+
+## 优先级
+
+- **widget**：`schema.widget` > `presets.fields[key]` > `input`
+- **label**：`schema.label` > `presets.labels[locale][key]` > `presets.labels['zh-CN'][key]` > 内置字典 > key 本身
+- **widgetProps**：preset 里的简写 props 与 `schema.widgetProps` 浅合并，schema 赢
+
+`locale` 默认 `zh-CN`；语言或 key 缺失时静默回退，不报警告也不报错。
+
+## 扁平写法
+
+只有一种语言的文案表可以省掉 `labels`：
+
+```ts
+presets: { title: '标题', name: '姓名' }
+```
+
+等价于 `labels: { 'zh-CN': {...} }`。
+
+## 边界
+
+- presets **从不创建字段**：presets 里有、`meta.fields` 里没有的 key 直接忽略
+- 只从 presets 取 `widget`、`label` 与简写 props；`options`、`rules` 仍写在 schema 里
+- 解析 label 时先查完整 key，再查最后一段（`user.name` → `name`），方便嵌套表单共用字典

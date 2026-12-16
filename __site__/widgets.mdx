@@ -1,0 +1,86 @@
+# 控件
+
+## 内置 widget id
+
+| id | antd 控件 | 备注 |
+| --- | --- | --- |
+| `input`（默认） | `Input` | |
+| `text` | `Input` | `input` 的别名 |
+| `password` | `Input.Password` | |
+| `textarea` | `Input.TextArea` | 可配 `autoSize` |
+| `number` | `InputNumber` | |
+| `date-picker` | `DatePicker` | 支持 `valueType` / `valueFormat` |
+| `date-time` | `DatePicker`（`showTime`） | 同上 |
+| `radio` | `Radio` | 单个布尔单选，`valuePropName: 'checked'` |
+| `radio-group` | `Radio.Group` | 由 `options` 生成子项 |
+| `checkbox` | `Checkbox` | 单值，`valuePropName: 'checked'` |
+| `checkbox-group` | `Checkbox.Group` | 多值 |
+| `switch` | `Switch` | `valuePropName: 'checked'` |
+| `select` | `Select` | 由 `options` 生成 `Select.Option` |
+| `span` | 只读文本 | 查看态默认控件，枚举值显示 label |
+
+`options` 三种写法都接受：`'admin'`、`['admin', '管理员']`、`{ value: 'admin', label: '管理员', disabled: true }`。
+
+## 注册与覆盖
+
+```tsx
+import Rate from 'antd/es/rate';
+import type { WidgetDef } from '@jswork/antd-form-schema';
+
+const widgets: Record<string, WidgetDef> = {
+  rate: { component: Rate },
+};
+
+<SchemaForm meta={meta} widgets={widgets} />;
+```
+
+同一个 id 可以覆盖内置控件（`input` 换成自己的富文本），也可以直接给组件：
+
+```tsx
+widgets={{ rate: Rate }}
+```
+
+## 组件形态的 widget
+
+自定义控件只拿到数据绑定与派生 props，不碰 DOM 结构：
+
+```ts
+interface WidgetComponentProps {
+  value?: any;
+  onChange?: (value: any) => void;
+  options?: NormalizedOption[];
+  placeholder?: string;
+  disabled?: boolean;
+  readOnly?: boolean;
+  [prop: string]: any; // field.widgetProps 透传
+}
+```
+
+## metaConverter
+
+比组件更底层的逃生舱：按字段推导出额外的 widget props 或 `Form.Item` props。
+
+```ts
+const cents: WidgetDef = {
+  component: InputNumber,
+  metaConverter: ({ field }) => ({
+    widgetProps: { precision: 2, min: 0 },
+    itemProps: { valuePropName: field.key === 'enabled' ? 'checked' : 'value' },
+  }),
+};
+```
+
+内置的 `checkbox` / `switch` / 日期控件就是这么实现的（`valuePropName: 'checked'`、日期读写转换）。
+
+## widgetProps / viewProps
+
+- `widgetProps`：原样传给控件（`{ mode: 'multiple' }`、`{ rows: 4 }`）
+- `viewWidget` / `viewProps`：只在查看态生效，默认 `span`
+
+## 校验
+
+未注册的 widget id、重复 key、非法 `valueType` / `viewSpan` 由 `validateMeta` 报出。`useFormSchema` 在开发环境自动跑一遍并 `console.warn`；生产环境跳过。要拿到结果自己处理：
+
+```ts
+const issues = validateMeta(meta, widgets, converters); // Issue[]
+```

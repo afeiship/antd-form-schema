@@ -1,0 +1,56 @@
+# antd-form-schema
+
+> 一份声明式 schema，驱动 Ant Design 表单的字段生成、数据绑定、校验与显隐。
+
+Schema 只描述**字段是什么**——控件标识、数据、文案、校验、条件；从不描述**长什么样**——布局、栅格、样式。库的边界停在「数据 + 绑定」，DOM 由你的 JSX 决定。
+
+## 安装
+
+```shell
+pnpm add @jswork/antd-form-schema antd
+```
+
+`antd`（v6+）、`react` / `react-dom`（v18+）、`classnames` 是 peer dependencies。
+
+## 三条使用路径
+
+| 入口 | 场景 | 谁写 DOM |
+| --- | --- | --- |
+| `useFormSchema(meta, form)` | 完全自定义布局，只要绑定与可见性 | 你 |
+| `SchemaFields` | 已经持有 `Form` 实例，想省掉每个 `Form.Item` 的样板 | 库（可被 `classNames`/`slots` 改造） |
+| `SchemaForm` | 连 `Form` 都不想自己建 | 库 |
+
+```tsx
+const meta: FormSchema = {
+  fields: [
+    { key: 'name', label: '姓名', widget: 'input', required: true },
+    { key: 'role', label: '角色', widget: 'select', options: ['admin', 'user'] },
+    {
+      key: 'company',
+      label: '公司',
+      widget: 'input',
+      condition: { field: 'role', op: 'eq', value: 'admin' },
+    },
+  ],
+};
+```
+
+## 设计边界
+
+- **零布局 / 零样式键**：schema 里没有 `columns` / `gutter` / `colSpan`，布局是 Tailwind class
+- **不做跨 UI 库适配**：只有 antd，不做 Adapter 层
+- **不接管状态**：`Form` 实例由你创建（`SchemaForm` 例外，它替你建）
+- **不重复 antd 能力**：`rules`、`dependencies`、`shouldUpdate` 直接透传
+
+## 目录
+
+- [Headless 用法](./headless-usage)：`useFormSchema` 与 `BoundField`
+- [SchemaForm / SchemaFields](./schema-form)：一行式表单与字段集
+- [Key Presets](./presets)：把每个 key 的标准形态收进一个字典
+- [控件](./widgets)：内置 widget、自定义组件、`metaConverter`
+- [条件与联动](./conditions)：声明式比较符、`and/or/not`、函数逃生舱
+- [值转换器](./converters)：日期 `valueType` 与字段级读写转换
+- [查看态](./view-mode)：`viewMode` 与 `Descriptions` 网格
+- [插槽 Slots](./slots)：替换 label / control / field
+- [全局默认](./defaults)：`configureSchemaForm`
+- [API](./api)：全部导出符号与类型

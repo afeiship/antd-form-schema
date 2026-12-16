@@ -1,0 +1,74 @@
+# Headless 用法
+
+`useFormSchema(meta, form, options?)` 是唯一碰 hook 的入口：订阅整张表单的变更，把 schema 编译成一组可绑定的字段。
+
+```tsx
+import { Button, Form } from 'antd';
+import { useFormSchema } from '@jswork/antd-form-schema';
+
+function UserForm() {
+  const [form] = Form.useForm();
+  const { visibleFields } = useFormSchema(meta, form);
+
+  return (
+    <Form form={form} layout="vertical" initialValues={{ role: 'user' }} onFinish={save}>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {visibleFields.map((f) => (
+          <div key={f.key} className={f.widget === 'textarea' ? 'md:col-span-2' : ''}>
+            <Form.Item {...f.itemProps} label={f.label} required={f.required}>
+              {f.control}
+            </Form.Item>
+          </div>
+        ))}
+      </div>
+      <Button htmlType="submit" type="primary">
+        提交
+      </Button>
+    </Form>
+  );
+}
+```
+
+## 返回值
+
+```ts
+interface UseFormSchemaResult {
+  fields: BoundField[]; // 全部字段
+  visibleFields: BoundField[]; // condition 判定为可见的字段
+  renderableFields: BoundField[]; // 可见字段 + hidden 值载体
+  getField(key: string): BoundField | undefined;
+  issues: Issue[]; // validateMeta 的校验结果
+}
+```
+
+`BoundField` 的常用成员：
+
+| 成员 | 说明 |
+| --- | --- |
+| `key` / `name` | 字段标识与 NamePath（`!!!` 前缀保留点号） |
+| `label` | 已按 presets 与 locale 解析过文案 |
+| `itemProps` | **只有数据绑定键**：`name`、`rules`、`valuePropName`、`dependencies`、`shouldUpdate`、`getValueFromEvent`、`getValueProps` |
+| `control` / `controlProps` | 默认控件元素与它的 props |
+| `WidgetComponent` | 解析出的控件组件（想自己 `createElement` 时用） |
+| `visible` / `hidden` | 条件结果 / 是否值载体 |
+| `viewMode` / `viewContent` | 查看态标记与查看态内容 |
+
+## itemProps 的边界
+
+`itemProps` 里**没有** `label`、`className`、`style`。标签由你传给 `Form.Item`（`label={f.label}`），布局由你的 `div` 决定——这样 label 与控件的关联、必填星号、错误信息仍然由 antd 负责。
+
+## 选项
+
+```ts
+useFormSchema(meta, form, {
+  widgets, // 局部控件注册/覆盖
+  presets, // 按 key 的预设
+  locale: 'zh-CN',
+  converters, // 字段级转换器
+  validate: false, // 关掉开发期 schema 校验
+});
+```
+
+## 初始值
+
+hook **从不**用 `field.initialValue` 播种子——表单初始值只来自 `meta.initialValues` 或 `<Form initialValues>`。`initialValue` 在 `BoundField` 上只作为透传数据存在。

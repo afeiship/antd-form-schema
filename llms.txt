@@ -1,0 +1,109 @@
+# antd-form-schema
+
+> A tiny headless schema renderer for Ant Design form fields and rules.
+
+## Overview
+
+Schema 只描述字段是什么（widget id、数据、文案、校验、条件），不描述长什么样（布局、栅格、样式）。库只做数据绑定，DOM 与 Tailwind 布局留在使用方 JSX 里。
+
+- peer dependencies：`antd`（v6+）、`react` / `react-dom`（v18+）、`classnames`
+- 运行时依赖：`@jswork/react-list`（slot 渲染）、`dayjs`
+- 产物：`dist/index.mjs`（ESM）、`dist/index.cjs`（CJS）、`dist/index.d.ts`、`dist/style.css`（空兼容位）
+
+## Installation
+
+```bash
+pnpm add @jswork/antd-form-schema antd
+```
+
+## Quick Start
+
+```tsx
+import { Button, Form } from 'antd';
+import { useFormSchema } from '@jswork/antd-form-schema';
+import type { FormSchema } from '@jswork/antd-form-schema';
+
+const meta: FormSchema = {
+  fields: [
+    { key: 'name', label: '姓名', widget: 'input', required: true },
+    { key: 'role', label: '角色', widget: 'select', options: ['admin', 'user'] },
+    { key: 'company', condition: { field: 'role', op: 'eq', value: 'admin' } },
+  ],
+};
+
+function UserForm() {
+  const [form] = Form.useForm();
+  const { visibleFields } = useFormSchema(meta, form);
+  return (
+    <Form form={form} onFinish={console.log}>
+      {visibleFields.map((f) => (
+        <Form.Item key={f.key} {...f.itemProps} label={f.label}>
+          {f.control}
+        </Form.Item>
+      ))}
+      <Button htmlType="submit">提交</Button>
+    </Form>
+  );
+}
+```
+
+## Public API
+
+组件：`SchemaForm`、`SchemaFields`。
+
+Hook：`useFormSchema(meta, form, options?)` → `{ fields, visibleFields, renderableFields, getField, issues }`。
+
+纯函数：`normalizeMeta`、`validateMeta`、`evaluateCondition`、`collectWatchPaths`。
+
+全局默认：`configureSchemaForm`、`getSchemaFormDefaults`、`resetSchemaFormDefaults`。
+
+核心类型：`FormSchema`、`FieldSchema`、`BoundField`、`Condition`、`WidgetDef`、`FieldConverter`、`Presets`、`FormClassNames`、`FormSlots`、`ViewConfig`、`Issue`，并重导出 antd 的 `NamePath`、`FormInstance`、`FormItemProps`、`Rule`。
+
+没有 default export。
+
+## Builtin widget ids
+
+`input`、`text`、`password`、`textarea`、`number`、`date-picker`、`date-time`、`radio`、`radio-group`、`checkbox`、`checkbox-group`、`switch`、`select`、`span`。
+
+## Project Structure
+
+```text
+antd-form-schema/
+├── src/
+│   ├── index.tsx            # 公开导出
+│   ├── useFormSchema.ts     # 唯一 hook 入口
+│   ├── components/          # SchemaForm / SchemaFields / 内部 SchemaView / slots
+│   ├── core/                # types、normalize、validate、condition、presets、defaults、converters、bind
+│   └── widgets/             # 内置 widget 表与 classNames
+├── __tests__/               # vitest + jsdom + Testing Library，18 个 spec
+├── __site__/                # Rspress 文档站（mdx + PWA 资源）
+├── scripts/stamp.mjs        # 写入 SW 构建指纹
+├── rslib.config.ts          # ESM + CJS + 单文件 d.ts
+└── rspress.config.ts        # 文档站配置（root 指向 __site__）
+```
+
+## Development
+
+```bash
+pnpm install
+pnpm typecheck   # tsc --noEmit，覆盖 src 与 __tests__
+pnpm test        # vitest run
+pnpm build       # rslib
+pnpm docs:dev
+pnpm docs:build
+```
+
+## Documentation
+
+- https://afeiship.github.io/antd-form-schema/
+- 本地：`pnpm docs:dev`
+
+## Links
+
+- Repository: https://github.com/afeiship/antd-form-schema
+- NPM: https://www.npmjs.com/package/@jswork/antd-form-schema
+- Homepage: https://js.work
+
+## License
+
+MIT

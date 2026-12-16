@@ -1,0 +1,82 @@
+# SchemaForm / SchemaFields
+
+## SchemaForm
+
+连 `Form` 都替你建好，直接传 meta：
+
+```tsx
+import { Button } from 'antd';
+import { SchemaForm } from '@jswork/antd-form-schema';
+
+<SchemaForm
+  meta={meta}
+  classNames={{
+    form: 'grid grid-cols-1 gap-4 md:grid-cols-2',
+    field: 'rounded border p-3',
+    label: 'mb-1 block text-sm font-medium',
+    control: 'w-full',
+  }}
+  onFinish={save}>
+  <Button htmlType="submit" type="primary">提交</Button>
+</SchemaForm>;
+```
+
+`SchemaForm` 额外接受：
+
+| prop | 说明 |
+| --- | --- |
+| `onFormReady(form)` | 拿到内部 `Form` 实例（只调一次） |
+| `normalizeValues(values)` | 提交前整表转换，优先于 `meta.normalizeValues` |
+| `loading` / `error` | 异步 meta 的占位（默认 `Spin` / 什么都不渲染） |
+
+`initialValues` 只认 `meta.initialValues`，直接传 `<SchemaForm initialValues>` 会被忽略。
+
+## SchemaFields
+
+已经持有 `Form` 时用它，只渲染字段：
+
+```tsx
+import { Button, Form } from 'antd';
+import { SchemaFields } from '@jswork/antd-form-schema';
+
+const [form] = Form.useForm();
+<Form form={form} onFinish={save}>
+  <div className="grid grid-cols-2 gap-4">
+    <SchemaFields meta={meta} classNames={{ field: 'rounded border p-3' }} />
+  </div>
+  <Button htmlType="submit">提交</Button>
+</Form>;
+```
+
+`classNames.form` 在 `SchemaFields` 上无处可施，会打一条开发期警告。
+
+## classNames 只作用于默认渲染
+
+四个键 `form` / `field` / `label` / `control` 镜像渲染的四部分；一旦你为某部分提供了 slot，那部分就归你的标记所有，对应 className 不再生效。
+
+## 异步 meta
+
+`meta` 可以是 `Promise<FormSchema>`：Promise 未落地时渲染占位，落地后才挂载字段，因此迟到的 `initialValues` 也能正确生效。
+
+```tsx
+<SchemaForm meta={fetchSchema()} loading={<Skeleton active />} error={<Empty />} />;
+```
+
+## hidden 字段
+
+`hidden: true` 的字段不渲染 UI，但值留在 store 里并随提交带走——与 `condition` 不同：condition 隐藏会把值丢掉。
+
+```ts
+{ key: 'tenant', widget: 'input', hidden: true, initialValue: 't-1' }
+```
+
+## 提交前整表转换
+
+schema 表达不了跨字段清理时，用 `normalizeValues`：
+
+```tsx
+<SchemaForm
+  meta={meta}
+  normalizeValues={(v) => ({ ...v, phone: v.phone?.replace(/\s/g, '') })}
+/>;
+```

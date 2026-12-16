@@ -3,7 +3,6 @@ bower_components
 coverage
 npm-debug.log
 yarn.lock
-pnpm-lock.yaml
 package-lock.json
 .DS_Store
 
@@ -15,7 +14,13 @@ package-lock.json
 
 # python cache
 __pycache__
+
+# build output
 dist
+doc_build
+.rspress
+
+# tooling
 worktrees
 .superpowers
 .workbuddy

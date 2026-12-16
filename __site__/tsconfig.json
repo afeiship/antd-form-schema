@@ -1,0 +1,14 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "paths": {
+      "@jswork/antd-form-schema": [
+        "../src"
+      ]
+    }
+  },
+  "include": [
+    "./"
+  ]
+}

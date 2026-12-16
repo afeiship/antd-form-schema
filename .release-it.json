@@ -1,0 +1,22 @@
+{
+  "git": {
+    "requireCleanWorkingDir": false,
+    "requireBranch": false,
+    "requireUpstream": true,
+    "requireCommits": false,
+    "tagName": "v${version}",
+    "changelog": "git log --pretty=format:\"* %s (%h)\" ${from}...${to}"
+  },
+  "hooks": {
+    "before:init": ["pnpm run test"],
+    "after:init": ["t2k"],
+    "after:bump": ["pnpm run build"],
+    "after:release": ["pnpm pkg get name | cnpm sync"]
+  },
+  "github": {
+    "release": true,
+    "releaseName": "v${version}",
+    "skipChecks": true,
+    "proxy": "http://127.0.0.1:9090"
+  }
+}

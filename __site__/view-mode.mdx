@@ -1,0 +1,52 @@
+# 查看态
+
+一份 schema，两种呈现：编辑态出控件，查看态出 `Descriptions` 网格。
+
+```tsx
+const meta: FormSchema = {
+  viewMode: true,
+  view: { bordered: true, size: 'small', column: 2 },
+  initialValues: { name: 'Alice', role: 'admin', bio: 'Hello' },
+  fields: [
+    { key: 'name', label: '姓名' },
+    {
+      key: 'role',
+      label: '角色',
+      widget: 'select',
+      options: [['admin', '管理员'], ['user', '普通用户']],
+    },
+    { key: 'bio', label: '个人简介', widget: 'textarea', viewSpan: 2 },
+  ],
+};
+
+<SchemaForm meta={meta} />;
+```
+
+## 开关层级
+
+| 位置 | 作用 |
+| --- | --- |
+| `meta.viewMode` | 整表进入查看态 |
+| `field.viewMode` | 单字段覆盖（可与整表相反） |
+| `field.viewWidget` | 查看态控件，默认 `span`（枚举值显示 label，布尔显示 `true`/`false`） |
+| `field.viewProps` | 传给查看态控件的 props |
+| `field.viewSpan` | 该 `Descriptions.Item` 的跨列数（≥1） |
+
+## ViewConfig
+
+```ts
+interface ViewConfig {
+  title?: ReactNode;
+  extra?: ReactNode;
+  column?: number; // 默认 2
+  bordered?: boolean; // 默认 true
+  size?: 'default' | 'middle' | 'small'; // 默认 small
+  layout?: 'horizontal' | 'vertical';
+  colon?: boolean;
+  className?: string;
+}
+```
+
+## 注意
+
+查看态由内部组件渲染：可见字段进 `Descriptions`，`hidden` 字段继续以 `Form.Item` 挂载（不进 Descriptions），保证值仍然随表单提交。`SchemaView` 目前不是公开导出，需要自定义查看态时，用 `useFormSchema` 拿到 `fields`，按 `field.viewContent` / `field.label` 自己渲染。

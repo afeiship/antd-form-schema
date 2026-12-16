@@ -1,0 +1,63 @@
+# 条件与联动
+
+## 声明式条件
+
+```ts
+{ key: 'company', condition: { field: 'role', op: 'eq', value: 'admin' } }
+```
+
+比较符：
+
+| op | 语义 |
+| --- | --- |
+| `eq` / `ne` | 相等 / 不等（宽松比较） |
+| `gt` / `gte` / `lt` / `lte` | 数值优先，非数值退化为字符串比较 |
+| `in` / `nin` | 左值在 / 不在右值数组里 |
+| `empty` / `notEmpty` | `null`、`''`、空数组、空对象算空 |
+| `includes` | 左值（数组）包含右值 |
+
+## 逻辑组合
+
+```ts
+{
+  condition: {
+    and: [
+      { field: 'role', op: 'eq', value: 'admin' },
+      { not: { field: 'disabled', op: 'eq', value: true } },
+    ],
+  },
+}
+```
+
+`and` / `or` / `not` 可任意嵌套；`not` 只接受单个条件。
+
+## 自动订阅
+
+声明式条件里的 `field` 会被 `collectWatchPaths` 收集去重，hook 据此订阅 `Form.useWatch` —— 不需要手写 `shouldUpdate`，也不会因为漏订阅导致条件不刷新。
+
+```ts
+collectWatchPaths(meta.fields); // 例如 [['role'], 'flag']
+```
+
+字段路径遵循 `!!!` 转义规则：`user.name` 是 `['user','name']`，`!!!user.name` 是 `['user.name']`（字段名本身含点）。
+
+## 函数式逃生舱
+
+比较符表达不了时用函数，显式声明 `watch`：
+
+```ts
+{
+  key: 'info',
+  watch: ['role', 'profile'],
+  condition: ({ values, form }) => values.role === 'admin' && form.getFieldValue('profile'),
+}
+```
+
+函数拿到 `{ form, values }`；`values` 缺省时为 `form.getFieldsValue(true)`。
+
+## 与 hidden 的区别
+
+- `condition` 为假：字段不渲染，**值也会随 Form.Item 卸载而移除**
+- `hidden: true`：不渲染 UI，但值留在 store 并随提交带走
+
+需要「条件命中才提交某个值」时，用 `condition`；需要「永远提交但不展示」时，用 `hidden`。

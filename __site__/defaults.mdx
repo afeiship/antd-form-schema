@@ -1,0 +1,40 @@
+# 全局默认
+
+`configureSchemaForm` 把 presets / converters / widgets / locale 注册成项目级默认，schema 里就只剩语义。典型位置是应用入口，一次调用。
+
+```ts
+// src/global-schema.ts
+import { configureSchemaForm } from '@jswork/antd-form-schema';
+
+configureSchemaForm({
+  locale: 'zh-CN',
+  presets: globalPresets,
+  converters: { money, ratio },
+  widgets: { rate: Rate },
+});
+```
+
+之后任何 `SchemaForm` / `SchemaFields` / `useFormSchema` 不传这些 prop 也生效：
+
+```ts
+{ fields: [{ key: 'title' }, { key: 'price', converter: 'money' }] }
+```
+
+## 优先级
+
+- 组件 props（`presets` / `converters` / `widgets` / `locale`）覆盖全局默认
+- schema 上的显式写法（`field.widget`、`field.label`、`field.converter`）覆盖 presets 与默认
+
+`configureSchemaForm` 是**浅合并**：只替换你传进来的键，其余保持上一次的值。
+
+## 读取与重置
+
+```ts
+getSchemaFormDefaults(); // 当前默认的快照（浅拷贝）
+resetSchemaFormDefaults(); // 清空，测试与 HMR 用
+```
+
+## 注意
+
+- 全局默认是模块级单例：多个应用实例共用一个进程时要小心，测试里记得 `reset`
+- 合并是浅的：第二次 `configureSchemaForm({ presets })` 不会把旧 presets 里的 key 与新 presets 合并，而是整体替换 presets
