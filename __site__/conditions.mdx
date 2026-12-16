@@ -1,3 +1,5 @@
+import { ConditionsDemo } from './_demos/conditions-demo';
+
 # 条件与联动
 
 ## 声明式条件
@@ -61,3 +63,9 @@ collectWatchPaths(meta.fields); // 例如 [['role'], 'flag']
 - `hidden: true`：不渲染 UI，但值留在 store 并随提交带走
 
 需要「条件命中才提交某个值」时，用 `condition`；需要「永远提交但不展示」时，用 `hidden`。
+
+## 在线示例
+
+报销 / 请假两条分支：`eq` 单选、`and` 组合、`not` 排除，全部写在 schema 里。
+
+<ConditionsDemo />

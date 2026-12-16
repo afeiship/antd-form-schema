@@ -1,0 +1,58 @@
+.demo-stage {
+  margin: 20px 0;
+  padding: 16px;
+  border: 1px solid var(--rp-c-divider, #e5e7eb);
+  border-radius: 12px;
+  background: var(--rp-c-bg-soft, #fafafa);
+}
+
+.demo-stage__label {
+  margin-bottom: 12px;
+  color: var(--rp-c-text-3, #6b7280);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.demo-stage .ant-card {
+  box-shadow: none;
+}
+
+.demo-hint {
+  margin-top: 12px;
+  color: var(--rp-c-text-2, #6b7280);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.demo-value {
+  margin-top: 12px;
+  border: 1px dashed var(--rp-c-divider, #e5e7eb);
+  border-radius: 8px;
+  background: var(--rp-c-bg, #fff);
+}
+
+.demo-value__title {
+  padding: 6px 12px;
+  border-bottom: 1px dashed var(--rp-c-divider, #e5e7eb);
+  color: var(--rp-c-text-2, #6b7280);
+  font-size: 12px;
+}
+
+.demo-value__json {
+  margin: 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  color: var(--rp-c-text-1, #111827);
+  font-size: 12px;
+  line-height: 1.6;
+  background: transparent;
+}

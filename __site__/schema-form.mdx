@@ -1,3 +1,5 @@
+import { AsyncDemo } from './_demos/async-demo';
+
 # SchemaForm / SchemaFields
 
 ## SchemaForm
@@ -61,6 +63,8 @@ const [form] = Form.useForm();
 ```tsx
 <SchemaForm meta={fetchSchema()} loading={<Skeleton active />} error={<Empty />} />;
 ```
+
+<AsyncDemo />
 
 ## hidden 字段
 

@@ -11,71 +11,37 @@ pnpm add @jswork/antd-form-schema
 ```
 
 ## usage
-  ```js
-  import { useState } from 'react';
-  import BasicGrid from './components/basic-grid';
-  import CardGroups from './components/card-groups';
-  import CustomWidget from './components/custom-widget';
-  import ViewEdit from './components/view-edit';
-  import ConditionalForm from './components/conditional-form';
-  import StepForm from './components/step-form';
-  import SchemaFormDemo from './components/schema-form-demo';
-  import SlotsDemo from './components/slots-demo';
+```jsx
+import { Button } from 'antd';
+import { SchemaForm } from '@jswork/antd-form-schema';
 
-  const demos = [
-    { key: 'schema-form', title: 'Schema Form', Component: SchemaFormDemo },
-    { key: 'basic-grid', title: 'Basic Grid', Component: BasicGrid },
-    { key: 'card-groups', title: 'Card Groups', Component: CardGroups },
-    { key: 'custom-widget', title: 'Custom Widget', Component: CustomWidget },
-    { key: 'view-edit', title: 'View / Edit', Component: ViewEdit },
-    { key: 'conditional', title: 'Conditional', Component: ConditionalForm },
-    { key: 'step-form', title: 'Step Form', Component: StepForm },
-    { key: 'slots', title: 'Slots', Component: SlotsDemo },
-  ];
+const meta = {
+  initialValues: { name: 'Ada', role: 'admin' },
+  fields: [
+    { key: 'name', label: '姓名', required: true },
+    { key: 'role', label: '角色', widget: 'select', options: ['admin', 'user'] },
+  ],
+};
 
-  function App() {
-    const [active, setActive] = useState(demos[0].key);
-    const current = demos.find((demo) => demo.key === active) ?? demos[0];
+export default () => (
+  <SchemaForm meta={meta} onFinish={(values) => console.log(values)}>
+    <Button type="primary" htmlType="submit">
+      提交
+    </Button>
+  </SchemaForm>
+);
+```
 
-    return (
-      <div className="min-h-screen bg-gray-50 text-gray-800">
-        <div className="mx-auto max-w-5xl px-4 py-8">
-          <div className="relative mb-6 rounded-lg bg-white p-6 shadow">
-            <div className="badge badge-warning absolute right-4 top-4">Build Time: {BUILD_TIME}</div>
-            <h1 className="text-2xl font-bold">@jswork/antd-form-schema</h1>
-            <p className="mt-1 text-sm text-gray-500">
-              Headless Ant Design form binding — layout lives in JSX, never in the schema.
-            </p>
-          </div>
+## live demos
+在线文档（含可交互示例）：<https://afeiship.github.io/antd-form-schema/>
 
-          <div className="mb-6 flex flex-wrap gap-2">
-            {demos.map((demo) => (
-              <button
-                key={demo.key}
-                type="button"
-                onClick={() => setActive(demo.key)}
-                className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-                  active === demo.key
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-white text-gray-600 hover:bg-gray-100'
-                }`}
-              >
-                {demo.title}
-              </button>
-            ))}
-          </div>
-
-          <div className="rounded-lg bg-white p-6 shadow">
-            <h2 className="mb-6 border-b pb-3 text-lg font-semibold">{current.title}</h2>
-            <current.Component />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  export default App;
-  ```
+| demo | 看什么 |
+| --- | --- |
+| [基础表单](https://afeiship.github.io/antd-form-schema/) | `SchemaForm` + presets，提交拿到的就是 transform 之后的值 |
+| [条件与联动](https://afeiship.github.io/antd-form-schema/conditions) | `condition` 的 `and` / `not`，隐藏字段的值仍留在 store 里 |
+| [控件与转换器](https://afeiship.github.io/antd-form-schema/widgets) | 注册自定义 widget、`converter` 千分位读写、`hidden` 字段照常提交 |
+| [查看态](https://afeiship.github.io/antd-form-schema/view-mode) | 同一份 schema 在编辑态 / 查看态之间切换，`viewWidget` 换 Tag |
+| [异步 meta](https://afeiship.github.io/antd-form-schema/schema-form) | `meta` 是 `Promise` 时的 `loading` / `error` 占位 |
 
 ## key presets
 

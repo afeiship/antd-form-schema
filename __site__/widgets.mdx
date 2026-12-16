@@ -1,3 +1,5 @@
+import { WidgetsDemo } from './_demos/widgets-demo';
+
 # 控件
 
 ## 内置 widget id
@@ -84,3 +86,9 @@ const cents: WidgetDef = {
 ```ts
 const issues = validateMeta(meta, widgets, converters); // Issue[]
 ```
+
+## 在线示例
+
+注册两个自定义控件（`rating` / `color`），再用 `converter` 把价格变成千分位、把日期变成字符串。
+
+<WidgetsDemo />
