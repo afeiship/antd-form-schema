@@ -27,7 +27,7 @@
 | 产物名 | `index.mjs` / `index.cjs` | `index.mjs` / `index.cjs`（保持不变，见 3.2） |
 | TS 目标 | `target: es2020` / `moduleResolution: bundler` | 保持 es2020 / Bundler，`types: ["node"]` |
 | 测试 | vitest + jsdom + Testing Library（18 个 spec） | **保持不变**，脚本统一为 `pnpm test` |
-| 文档 | `README.md` 由 `scripts/markdown.js` 从 `TEMPLATE.md` + `app.tsx` 生成 | `__site__/*.mdx` Rspress 多页 + 手写 README + `llms.txt` |
+| 文档 | `README.md` 由 `scripts/markdown.js` 从 `TEMPLATE.md` + `app.tsx` 生成 | `__sites__/*.mdx` Rspress 多页 + 手写 README + `llms.txt` |
 | 发版 | release-it + `vst sync`（vstamp 已失效，见 3.6） | release-it + `pnpm run build` |
 | CI | 无 | `.github/workflows/deploy-docs.yml` |
 | 包管理 | pnpm workspace | pnpm 单包，锁文件入库 |
@@ -81,9 +81,9 @@ lib: [
 
 `vstamp.yaml` 的 target 是 `src/index.tsx` 里的 `static version = 'x.y.z'`，但 `index.tsx` 现在只是一堆 `export`，没有 version 字段——`vst sync` 早已空转。version 由 banner 承载，`vst` 链路整体删除。
 
-### 3.7 文档站形态：`__site__/` 存内容，`rspress.config.ts` 放仓库根
+### 3.7 文档站形态：`__sites__/` 存内容，`rspress.config.ts` 放仓库根
 
-对齐 http-schema 的最新形态（Rspress CLI 默认在根发现配置），配置里 `root: __site__`；不需要 `route.exclude`。PWA 四件套（`_pwa-update.tsx`、`public/sw.js`、manifest、图标）从模板拷入，`scripts/stamp.mjs` 在 `docs:build` 后写入构建指纹。
+对齐 http-schema 的最新形态（Rspress CLI 默认在根发现配置），配置里 `root: __sites__`；不需要 `route.exclude`。PWA 四件套（`_pwa-update.tsx`、`public/sw.js`、manifest、图标）从模板拷入，`scripts/stamp.mjs` 在 `docs:build` 后写入构建指纹。
 
 ### 3.8 保留本地 `.prettierrc`，不切 `@jswork/style-guide`
 
@@ -106,7 +106,7 @@ lib: [
 
 - `package.json`（单包，见 4.3）
 - `rslib.config.ts`（见 3.3）
-- `rspress.config.ts`、`__site__/`（`_meta.json`、`index.mdx`、各章节 mdx、`_pwa-update.tsx`、`public/{sw.js,manifest.webmanifest,icon-192.png,icon-512.png}`、`tsconfig.json`）
+- `rspress.config.ts`、`__sites__/`（`_meta.json`、`index.mdx`、各章节 mdx、`_pwa-update.tsx`、`public/{sw.js,manifest.webmanifest,icon-192.png,icon-512.png}`、`tsconfig.json`）
 - `scripts/stamp.mjs`、`.github/workflows/deploy-docs.yml`（`DOC_BASE=/antd-form-schema/`）
 - `CLAUDE.md`、`llms.txt`
 - `.editorconfig`、`.gitignore`（补 `doc_build`、`.rspress`）
@@ -159,7 +159,7 @@ lib: [
 
 `docs/requirements/**`、`docs/superpowers/**` 保留原位置（内部设计资料，不进文档站）。
 
-### 4.5 文档站页面（`__site__/_meta.json` 顺序）
+### 4.5 文档站页面（`__sites__/_meta.json` 顺序）
 
 | 文件 | 内容 |
 |---|---|
@@ -182,7 +182,7 @@ README 收敛为：定位 + 安装 + 最小示例 + 文档站链接；`llms.txt`
 1. `gfl start refactor/rslib-architecture`
 2. 搬迁 `src/`、`__tests__/`、vitest 配置到根
 3. 写根 `package.json`、`rslib.config.ts`、`tsconfig.json`
-4. 拷入 `__site__/`、`rspress.config.ts`、`scripts/stamp.mjs`、workflow、`CLAUDE.md` 骨架
+4. 拷入 `__sites__/`、`rspress.config.ts`、`scripts/stamp.mjs`、workflow、`CLAUDE.md` 骨架
 5. 按第 4.5 节把 README 内容拆成 mdx 页面（新增 converters / view-mode / defaults 三页需据源码补充）
 6. 删除 `packages/`、`pnpm-workspace.yaml`、`scripts/markdown.js`、`scripts/TEMPLATE.md`
 7. `pnpm install` → `pnpm typecheck` → `pnpm test` → `pnpm build` → `pnpm docs:build`
@@ -206,7 +206,7 @@ README 收敛为：定位 + 安装 + 最小示例 + 文档站链接；`llms.txt`
 |---|---|---|
 | rslib dts 多文件 vs tsup 单文件 | 使用方若写 `dist/index.d.ts` 深路径引用会受影响 | 只承诺 `exports.types`；README 不暴露深路径 |
 | `type: "module"` + 产物后缀改动 | 已确认 `.mjs/.cjs` 双向可用；`main/module/exports` 同步改 | 实测校验 |
-| React 18 类型 + Rspress（React 19 运行时）共存 | 文档构建可能类型冲突 | Rspress 只构建 mdx，`tsconfig` 只 include `src`/`__tests__`，站点单独 `__site__/tsconfig.json` |
+| React 18 类型 + Rspress（React 19 运行时）共存 | 文档构建可能类型冲突 | Rspress 只构建 mdx，`tsconfig` 只 include `src`/`__tests__`，站点单独 `__sites__/tsconfig.json` |
 | pnpm install 需要重新生成锁文件 | 首次安装耗时 | 锁文件入库，CI `--frozen-lockfile` |
 | 删除 example 后无可视化验证环境 | 改 UI 只能靠测试与文档 | 见待确认项 |
 

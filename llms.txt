@@ -76,10 +76,10 @@ antd-form-schema/
 │   ├── core/                # types、normalize、validate、condition、presets、defaults、converters、bind
 │   └── widgets/             # 内置 widget 表与 classNames
 ├── __tests__/               # vitest + jsdom + Testing Library，18 个 spec
-├── __site__/                # Rspress 文档站（mdx + PWA 资源）
+├── __sites__/                # Rspress 文档站（mdx + PWA 资源）
 ├── scripts/stamp.mjs        # 写入 SW 构建指纹
 ├── rslib.config.ts          # ESM + CJS + 单文件 d.ts
-└── rspress.config.ts        # 文档站配置（root 指向 __site__）
+└── rspress.config.ts        # 文档站配置（root 指向 __sites__）
 ```
 
 ## Development

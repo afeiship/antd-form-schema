@@ -45,9 +45,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 文档站与 PWA
 
-- `rspress.config.ts` 在仓库根（Rspress CLI 默认发现），`root` 指向 `__site__/`
-- 页面顺序由 `__site__/_meta.json` 控制；`README.md`、`llms.txt` 与 `__site__/*.mdx` 必须与真实导出一致
-- `__site__/public/sw.js` + `_pwa-update.tsx` 提供 PWA 更新提示；SW 不调 `skipWaiting()`，由 `@jswork/react-pwa-promotion/native` 在用户确认后发 `SKIP_WAITING`
+- `rspress.config.ts` 在仓库根（Rspress CLI 默认发现），`root` 指向 `__sites__/`
+- 页面顺序由 `__sites__/_meta.json` 控制；`README.md`、`llms.txt` 与 `__sites__/*.mdx` 必须与真实导出一致
+- `__sites__/public/sw.js` + `_pwa-update.tsx` 提供 PWA 更新提示；SW 不调 `skipWaiting()`，由 `@jswork/react-pwa-promotion/native` 在用户确认后发 `SKIP_WAITING`
 - GitHub Actions 用官方 Pages artifact 部署（`DOC_BASE=/antd-form-schema/`），不建 `gh-pages` 分支
 
 ## 约定

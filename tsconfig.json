@@ -18,5 +18,5 @@
     "types": ["node"]
   },
   "include": ["src", "__tests__", "rslib.config.ts", "rspress.config.ts", "vitest.config.mts"],
-  "exclude": ["node_modules", "dist", "doc_build", "__site__"]
+  "exclude": ["node_modules", "dist", "doc_build", "__sites__"]
 }
